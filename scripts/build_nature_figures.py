@@ -71,7 +71,7 @@ def _draw_timeline(ax) -> None:
         (0, "t0", "First qualifying broad-spectrum\nantibiotic exposure", MUTED, 1.0),
         (55, "72 h", "Treatment\ndecision", BLUE, 1.8),
         (86, "96 h", "Landmark\nfollow-up starts", INK, 1.5),
-        (121, "30 d", "Mortality\nhorizon", MUTED, 1.0),
+        (121, "96 h + 30 d", "Mortality\nhorizon", MUTED, 1.0),
     ]
     for x, top, label, color, width in markers:
         ax.plot([x, x], [-0.10, 0.20], color=color, linewidth=width, zorder=3)
@@ -406,7 +406,7 @@ def build_fig2() -> None:
     ax.text(
         0.0,
         -0.29,
-        "favours de-escalation/stopping",
+        "favors de-escalation/stopping",
         transform=ax.transAxes,
         fontsize=6.4,
         color=MUTED,
@@ -416,7 +416,7 @@ def build_fig2() -> None:
     ax.text(
         1.0,
         -0.29,
-        "favours continuation",
+        "favors continuation",
         transform=ax.transAxes,
         fontsize=6.4,
         color=MUTED,
