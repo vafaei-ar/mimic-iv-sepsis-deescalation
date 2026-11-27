@@ -360,3 +360,61 @@ tasks:
     requires_gpu: false
     working_directory: .
     artifacts: []
+
+  iche_review_assets:
+    description: Verify designated bootstrap intervals and regenerate corrected ICHE submission figures from frozen outputs, without refitting models or modifying primary artifacts.
+    command:
+      - .venv/bin/python
+      - scripts/build_iche_review_assets.py
+    approval: manual
+    timeout_minutes: 15
+    requires_gpu: false
+    working_directory: .
+    artifacts:
+      - outputs/publication_integration/iche_review/assets/progressive_adjustment_publication.csv
+      - outputs/publication_integration/iche_review/assets/bootstrap_reporting_audit.json
+      - outputs/publication_integration/iche_review/assets/Fig1_target_trial_and_cohort.png
+      - outputs/publication_integration/iche_review/assets/Fig1_target_trial_and_cohort.pdf
+      - outputs/publication_integration/iche_review/assets/Fig1_target_trial_and_cohort.tiff
+      - outputs/publication_integration/iche_review/assets/Fig2_progressive_adjustment.png
+      - outputs/publication_integration/iche_review/assets/Fig2_progressive_adjustment.pdf
+      - outputs/publication_integration/iche_review/assets/Fig2_progressive_adjustment.tiff
+      - outputs/publication_integration/iche_review/assets/Fig3_cross_dataset_outcomes.png
+      - outputs/publication_integration/iche_review/assets/Fig3_cross_dataset_outcomes.pdf
+      - outputs/publication_integration/iche_review/assets/Fig3_cross_dataset_outcomes.tiff
+
+  iche_mimic_posthoc_review:
+    description: Post hoc MIMIC progressive covariate-block decomposition and bounded imputation sensitivities on the fixed final cohort, using 1000 admission bootstrap resamples per new model; export only aggregate results and diagnostics.
+    command:
+      - .venv/bin/python
+      - scripts/run_iche_mimic_review.py
+    approval: manual
+    timeout_minutes: 360
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 4
+      wait_minutes: 60
+    artifacts:
+      - outputs/publication_integration/iche_review/mimic/mimic_review_design.json
+      - outputs/publication_integration/iche_review/mimic/mimic_posthoc_results.csv
+      - outputs/publication_integration/iche_review/mimic/mimic_posthoc_bootstrap_diagnostics.json
+
+  iche_psu_imputation_review:
+    description: Post hoc PSU mean versus original median imputation sensitivity with 1000 encounter bootstrap resamples and fixed cohort/outcome/estimand; export only aggregate results and diagnostics.
+    command:
+      - .venv/bin/python
+      - scripts/run_iche_psu_imputation.py
+      - /home/asadr/Depts/PHS/PATH_CDM/Hwang_Bonavia
+      - --output-dir
+      - outputs/publication_integration/iche_review/psu
+    approval: manual
+    timeout_minutes: 180
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 4
+      wait_minutes: 60
+    artifacts:
+      - outputs/publication_integration/iche_review/psu/psu_imputation_results.csv
+      - outputs/publication_integration/iche_review/psu/psu_imputation_diagnostics.json
