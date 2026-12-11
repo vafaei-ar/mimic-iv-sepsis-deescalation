@@ -418,3 +418,35 @@ tasks:
     artifacts:
       - outputs/publication_integration/iche_review/psu/psu_imputation_results.csv
       - outputs/publication_integration/iche_review/psu/psu_imputation_diagnostics.json
+
+  post_iche_clinical_feasibility:
+    description: Verify clinical endpoint and measurement feasibility for the unchanged MIMIC cohort, including inpatient vasopressors/death, timed creatinine, and broad antibiotic gaps; aggregate pooled counts and measurement availability only.
+    command:
+      - .venv/bin/python
+      - scripts/audit_post_iche_extension_feasibility.py
+      - clinical
+    approval: manual
+    timeout_minutes: 120
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 2
+      wait_minutes: 60
+    artifacts:
+      - outputs/publication_integration/post_iche_extension/feasibility/clinical_feasibility.json
+
+  post_iche_overlap_feasibility:
+    description: Assess fixed-target propensity support, balance, treatment discrimination, weight stability, and three-strategy overlap; no new outcome effect estimates.
+    command:
+      - .venv/bin/python
+      - scripts/audit_post_iche_extension_feasibility.py
+      - overlap
+    approval: manual
+    timeout_minutes: 45
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 2
+      wait_minutes: 60
+    artifacts:
+      - outputs/publication_integration/post_iche_extension/feasibility/overlap_feasibility.json
