@@ -450,3 +450,41 @@ tasks:
       wait_minutes: 60
     artifacts:
       - outputs/publication_integration/post_iche_extension/feasibility/overlap_feasibility.json
+
+  post_iche_clinical_inference:
+    description: Estimate seven-day recorded inpatient clinical events, competing events and antibiotic trajectories in the original cohort and fixed-support population, with 1000 patient-cluster bootstrap draws. Aggregate outputs only; original primary analysis unchanged.
+    command:
+      - .venv/bin/python
+      - scripts/run_post_iche_extension.py
+      - clinical
+    approval: manual
+    timeout_minutes: 360
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 4
+      wait_minutes: 60
+    artifacts:
+      - outputs/publication_integration/post_iche_extension/inference/clinical_design.json
+      - outputs/publication_integration/post_iche_extension/inference/clinical_results.csv
+      - outputs/publication_integration/post_iche_extension/inference/clinical_bootstrap_diagnostics.json
+
+  post_iche_overlap_inference:
+    description: Compare mortality models in the same fixed-support cohort, paired risk-difference shifts, cross-fitted standardization and augmented-IPW estimates, with 1000 patient-cluster bootstrap draws. Aggregate outputs only; original primary analysis unchanged.
+    command:
+      - .venv/bin/python
+      - scripts/run_post_iche_extension.py
+      - overlap
+    approval: manual
+    timeout_minutes: 900
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 4
+      wait_minutes: 60
+    artifacts:
+      - outputs/publication_integration/post_iche_extension/inference/overlap_design.json
+      - outputs/publication_integration/post_iche_extension/inference/overlap_point_diagnostics.csv
+      - outputs/publication_integration/post_iche_extension/inference/overlap_results.csv
+      - outputs/publication_integration/post_iche_extension/inference/overlap_paired_shifts.csv
+      - outputs/publication_integration/post_iche_extension/inference/overlap_bootstrap_diagnostics.json
