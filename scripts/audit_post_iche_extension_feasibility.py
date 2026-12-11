@@ -327,7 +327,7 @@ def clinical(return_data=False):
       "note":"Recorded order interval spans the decision; may be retrospectively recorded. Not evidence of actual information available at decision."}
     gp = {h:g for h,g in link.groupby("hadm_id",sort=False)}
     off24, restart, continuous, at_landmark = [],[],[],[]
-    restart_times, broad_free_times = [],[]
+    restart_times, broad_free_times, broad_at_end = [],[],[]
     gap = pd.Timedelta(hours=24)
     for h,L,E in d[["hadm_id","analysis_time0","end"]].itertuples(index=False,name=None):
         g = gp.get(h)
@@ -346,6 +346,7 @@ def clinical(return_data=False):
         at_landmark.append(bool(intervals and intervals[0][0]==L))
         restart_times.append(first_restart)
         broad_free_times.append(float(sum((b-a).total_seconds() for a,b in intervals)/3600))
+        broad_at_end.append(bool(intervals and intervals[-1][1]==E))
     r["antibiotic_restart"]={"observed_gap_at_least_24h":pooled(off24),
       "restart_after_gap":pooled(restart),"continuous_through_observation":pooled(continuous),
       "broad_coverage_at_landmark":pooled(at_landmark),
@@ -357,6 +358,7 @@ def clinical(return_data=False):
         d["continuous_broad"] = np.asarray(continuous,dtype=int)
         d["broad_at_landmark"] = np.asarray(at_landmark,dtype=int)
         d["broad_hours_observed"] = broad_free_times
+        d["broad_at_observation_end"] = np.asarray(broad_at_end,dtype=int)
         return r,d
     return r
 
