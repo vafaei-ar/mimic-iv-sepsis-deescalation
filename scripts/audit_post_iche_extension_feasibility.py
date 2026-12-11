@@ -174,13 +174,13 @@ def overlap():
         counts = {str(a):count((sub.A==a).sum(),(d.A==a).sum()) for a in (0,1)}
         item = {"thresholds":[lo,hi],"retained_by_arm":counts,"models":{}}
         result["targets"][name] = item
-        if min((sub.A==a).sum() for a in (0,1))>=200:
+        if all(v is not None and v>=200 for v in counts.values()):
             for label,vs in models.items():
                 with threadpool_limits(limits=1):
                     w,_,diag = stats.fit_stabilized_iptw(sub,vs)
                 item["models"][label] = summarize_fit(w,vs,diag["den_method"])
         else:
-            item["reason"] = "insufficient observed treatment-group support"
+            item["reason"] = "insufficient observed support or suppressed retention count"
         progress(i,4,"Fixed-population propensity diagnostics")
     with threadpool_limits(limits=1):
         result["three_arm_overlap"] = multiarm(d)
@@ -333,6 +333,22 @@ def clinical():
     progress(4,4,"Prescription coverage and restart feasibility")
     return r
 
+def smoke_tests():
+    L = pd.Timestamp("2020-01-10")
+    E = L + pd.Timedelta(days=7)
+    lab = pd.DataFrame({"charttime":[L-pd.Timedelta(hours=12), L+pd.Timedelta(hours=12)],
+                        "valuenum":[1.,1.3]})
+    assert first_creatinine_rise(lab,L,E)==(True,True,True,True)
+    lab["valuenum"]=[1.,1.1]
+    assert first_creatinine_rise(lab,L,E)==(True,True,True,False)
+    lab=lab.iloc[[1]]
+    assert first_creatinine_rise(lab,L,E)==(False,True,False,False)
+    i=pd.DataFrame({"coverage_start":[L-pd.Timedelta(hours=2), L+pd.Timedelta(hours=1)],
+                    "coverage_stop":[L+pd.Timedelta(hours=1), L+pd.Timedelta(hours=3)]})
+    assert merged_intervals(i,L,E)==[(L,L+pd.Timedelta(hours=3))]
+    assert count(1,100) is None and count(99,100) is None and count(0,100)==0
+    assert abs(auc([0,1],[0.1,0.9])-1)<1e-12
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("package",choices=["clinical","overlap"])
@@ -340,6 +356,7 @@ def main():
     OUT.mkdir(parents=True,exist_ok=True)
     # Fail with type only; no patient-level exception payload in shared logs.
     try:
+        smoke_tests()
         result=clinical() if args.package=="clinical" else overlap()
         target=OUT/(args.package+"_feasibility.json")
         tmp=target.with_suffix(".tmp")
