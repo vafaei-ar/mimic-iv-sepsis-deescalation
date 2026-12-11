@@ -28,6 +28,8 @@ REPS = 1000
 SEED = 20261211
 FOLD_SEED = 20261212
 JOBS = 4
+# Match the original formula-model iteration cap, rather than the historic speed cap.
+fast_bootstrap.BOOTSTRAP_GLM_MAXITER = 200
 ALPHA = .001
 FOLDS = 3
 MODELS, BLOCKS = audit.block_specs()
@@ -202,6 +204,8 @@ def point_models(d,reference):
             records.append({"target":target,"model":name,"estimator":"original_propensity",
                 **info,"risk_treated":vals[0],"risk_control":vals[1],"rd":vals[2]})
             if target=="fixed_005_095":
+                fast_w,_=fit_ps(sub,vs,fast=True)
+                assert abs(risk(fast_w,fast_w.death_by_horizon)[2]-vals[2])<1e-4, "matrix model parity"
                 results["ipw:"+name]=vals
             # Uniform ridge is an outcome-independent diagnostic sensitivity; no bootstrap.
             if target!="original":
@@ -272,13 +276,17 @@ def clinical_spec(original,restricted):
         else:
             omitted[col]="event or complement gate failed"
     secondary=["support_at_landmark","icu_overlap","creatinine_pair","creatinine_unmeasured",
-               "creatinine_extreme_upper","gap_24h","continuous_broad","broad_at_landmark",
-               "day7_dead","day7_discharged_alive","day7_inpatient_broad","day7_inpatient_no_broad"]
+               "creatinine_extreme_upper","gap_24h","continuous_broad","broad_at_landmark"]
     for col in secondary:
         if all(safe_endpoint(x,x[col],min_pooled=0) for x in (original,restricted)):
             included.append(col)
         else:
             omitted[col]="small cell or complement gate failed"
+    day7=["day7_dead","day7_discharged_alive","day7_inpatient_broad","day7_inpatient_no_broad"]
+    if all(safe_endpoint(x,x[c],min_pooled=0) for c in day7 for x in (original,restricted)):
+        included.extend(day7)
+    else:
+        omitted["day7_status_partition"]="small cell or complement gate failed"
     included+=["inpatient_hours_no_broad","observed_hours"]
     return included,omitted
 
@@ -290,6 +298,22 @@ def clinical_values(w,cols):
         low=out["event_creatinine_flag"]
         high=out["creatinine_extreme_upper"]
         out["creatinine_extreme_RD_bounds"]=np.array([low[0]-high[1],high[0]-low[1],high[0]-low[1]-(low[0]-high[1])])
+    return out
+
+def raw_counts(w,cols):
+    out={}
+    for col in cols:
+        if col.endswith("_hours") or col=="inpatient_hours_no_broad":
+            continue
+        assert set(w[col].unique())<={0,1}
+        item={}
+        for a in (0,1):
+            g=w.loc[w.A==a]
+            n=audit.count(g[col].sum(),len(g))
+            if n is None:
+                raise RuntimeError("suppression_gate_inconsistency")
+            item[str(a)]={"n":len(g),"events":n}
+        out[col]=item
     return out
 
 def conditional_restart(w):
@@ -440,9 +464,22 @@ def reference_check(d):
     assert abs(risk(fw,fw.death_by_horizon)[2]-risk(w,w.death_by_horizon)[2])<1e-4
     return ref,method,fixed,w,dg
 
+def smoke_tests():
+    audit.smoke_tests()
+    y=np.array([0,0,1,1])
+    x=np.column_stack([np.ones(4),[-1.,-.5,.5,1.]])
+    b=ridge_fit(x,y)
+    assert b[1]>0 and np.isfinite(b).all()
+    w=pd.DataFrame({"A":[1,1,0,0],"SW_A":[1.,2.,1.,1.]})
+    assert np.allclose(risk(w,[1,0,1,0]),[1/3,1/2,-1/6])
+    group=pd.DataFrame({"subject_id":[1,1,2,3,4,4]})
+    assert assign_folds(group).iloc[0]==assign_folds(group).iloc[1]
+    assert assign_folds(group).nunique()==3
+    assert not safe_endpoint(w,[1,0,1,0],min_pooled=0)
+
 def run(package):
     OUT.mkdir(parents=True,exist_ok=True)
-    audit.smoke_tests()
+    smoke_tests()
     if package=="clinical":
         d,feas=prepare_clinical()
         keys=KEYS+[c for c in d if c.endswith(("_flag","_comp_death","_comp_discharge","_none"))]
@@ -464,13 +501,16 @@ def run(package):
                 raise RuntimeError("composite_endpoint_gate_failed")
             point={}
             desc={}
+            counts={}
             for target,w in [("fixed_005_095",full),("original",ref)]:
                 for k,v in clinical_values(w,cols).items():
                     point[target+":"+k]=v
                 desc[target]=conditional_restart(w)
+                counts[target]=raw_counts(w,cols)
             save_json({"fixed_target":dg,"original":fit_diagnostics(ref,FULL,method),
                 "endpoint_columns":cols,"suppressed":omitted,"clinical_feasibility_parity":True,
-                "conditional_restart":desc,
+                "conditional_restart":desc,"unweighted_event_counts":counts,
+                "order_interval_audit":feas["order_interval_audit"],
                 "interpretation":"Index-admission documented event risks, not latent AKI or post-discharge safety. Restart descriptive. Full-cohort ATE sensitivity has known balance failure.",
                 "creatinine_bounds":"Extreme assumptions for unavailable comparable pairs only; not bounds on biologic AKI."},
                 "clinical_design.json")
