@@ -187,7 +187,7 @@ def overlap():
     progress(4,4,"Three-strategy support diagnostics")
     return result
 
-def first_creatinine_rise(sub, landmark, end):
+def first_creatinine_rise(sub, landmark, end, return_time=False):
     """Measurement-based threshold flag only; not incident AKI staging."""
     sub = sub.groupby("charttime",as_index=False)["valuenum"].median().sort_values("charttime")
     t = sub.charttime.to_numpy(dtype="datetime64[ns]")
@@ -197,13 +197,17 @@ def first_creatinine_rise(sub, landmark, end):
     post = (t >= L) & (t < E)
     comparable = False
     hit = False
+    first_time = pd.NaT
     for i in np.flatnonzero(post):
         a = np.searchsorted(t,t[i]-np.timedelta64(48,"h"))
         b = np.searchsorted(t,t[i]-np.timedelta64(7,"D"))
         comparable |= b<i
         if (a<i and v[i]-v[a:i].min() >= .3-1e-9) or (b<i and v[i]>=1.5*v[b:i].min()):
             hit = True
-    return bool(pre.any()),bool(post.any()),bool(comparable),bool(hit)
+            if pd.isna(first_time):
+                first_time = pd.Timestamp(t[i])
+    flags = (bool(pre.any()),bool(post.any()),bool(comparable),bool(hit))
+    return (*flags, first_time) if return_time else flags
 
 def merged_intervals(s, start, end):
     intervals=[]
@@ -221,7 +225,7 @@ def merged_intervals(s, start, end):
             out.append((a,b))
     return out
 
-def clinical():
+def clinical(return_data=False):
     d,_ = load_cohort()
     cfg = load_config("config/mimic.yaml")
     source = resolve_mimic_source(cfg)
@@ -269,6 +273,14 @@ def clinical():
         "support_or_inpatient_death":pooled(any_v|death),
         "missing_or_invalid_end_admissions":pooled(d.hadm_id.isin(inp.loc[invalid.index[invalid],"hadm_id"])),
         "definition":"Recorded vasopressor interval overlap, including all ICU stays in index admission; not incident shock"}
+    if return_data:
+        first_support = observed.assign(event=observed[["starttime","analysis_time0"]].max(axis=1)).groupby("hadm_id").event.min()
+        d["event_support"] = d.hadm_id.map(first_support)
+        d["event_death"] = d.inpatient_death.where(death)
+        d["event_discharge"] = d.dischtime.where(disch)
+        d["event_composite"] = d[["event_support","event_death"]].min(axis=1)
+        d["support_at_landmark"] = at_start.astype(int)
+        d["icu_overlap"] = d.hadm_id.isin(icu_ids).astype(int)
     del inp,v,observed
     progress(2,4,"Vasopressor coverage and inpatient endpoint feasibility")
     items = lab_items(source,["Creatinine"])
@@ -289,13 +301,16 @@ def clinical():
     labs = labs.loc[valid].copy()
     measured = {}
     for h,g in labs.groupby("hadm_id",sort=False):
-        measured[h] = first_creatinine_rise(g,g.analysis_time0.iloc[0],g.end.iloc[0])
-    arr = np.array([measured.get(h,(False,False,False,False)) for h in d.hadm_id],dtype=bool)
+        measured[h] = first_creatinine_rise(g,g.analysis_time0.iloc[0],g.end.iloc[0],return_time=return_data)
+    arr = np.array([measured.get(h,(False,False,False,False))[:4] for h in d.hadm_id],dtype=bool)
     for j,name in enumerate(["prelandmark_creatinine","postlandmark_creatinine","comparable_timed_pair"]):
         r["availability"][name]=coverage_by_group(d,arr[:,j])
     r["creatinine_rise"] = {"measured_rise":pooled(arr[:,3]),
         "comparable_pair_n":count(arr[:,2].sum(),len(d)),
         "definition":"Measured creatinine rise satisfying timed serum-creatinine thresholds; not validated incident AKI"}
+    if return_data:
+        d["creatinine_pair"] = arr[:,2].astype(int)
+        d["event_creatinine"] = pd.to_datetime([measured[h][4] if h in measured else pd.NaT for h in d.hadm_id])
     del labs
     progress(3,4,"Creatinine measurement and threshold feasibility")
     raw = mimic_io.prescriptions(source,ids)
@@ -312,25 +327,37 @@ def clinical():
       "note":"Recorded order interval spans the decision; may be retrospectively recorded. Not evidence of actual information available at decision."}
     gp = {h:g for h,g in link.groupby("hadm_id",sort=False)}
     off24, restart, continuous, at_landmark = [],[],[],[]
+    restart_times, broad_free_times = [],[]
     gap = pd.Timedelta(hours=24)
     for h,L,E in d[["hadm_id","analysis_time0","end"]].itertuples(index=False,name=None):
         g = gp.get(h)
         intervals = [] if g is None else merged_intervals(g,L,E)
-        prev=L; had_gap=False; restarted=False
+        prev=L; had_gap=False; restarted=False; first_restart=pd.NaT
         for a,b in intervals:
             if a-prev>=gap:
                 had_gap=True; restarted=True
+                if pd.isna(first_restart):
+                    first_restart=a
             prev=b
         had_gap |= E-prev>=gap
         off24.append(had_gap)
         restart.append(restarted)
         continuous.append(bool(len(intervals)==1 and intervals[0]==(L,E)))
         at_landmark.append(bool(intervals and intervals[0][0]==L))
+        restart_times.append(first_restart)
+        broad_free_times.append(float(sum((b-a).total_seconds() for a,b in intervals)/3600))
     r["antibiotic_restart"]={"observed_gap_at_least_24h":pooled(off24),
       "restart_after_gap":pooled(restart),"continuous_through_observation":pooled(continuous),
       "broad_coverage_at_landmark":pooled(at_landmark),
       "definition":"Prescription-based broad IV coverage; restart after >=24h uncovered during index-admission follow-up; conditional comparison descriptive only"}
     progress(4,4,"Prescription coverage and restart feasibility")
+    if return_data:
+        d["event_restart"] = pd.to_datetime(restart_times)
+        d["gap_24h"] = np.asarray(off24,dtype=int)
+        d["continuous_broad"] = np.asarray(continuous,dtype=int)
+        d["broad_at_landmark"] = np.asarray(at_landmark,dtype=int)
+        d["broad_hours_observed"] = broad_free_times
+        return r,d
     return r
 
 def smoke_tests():
