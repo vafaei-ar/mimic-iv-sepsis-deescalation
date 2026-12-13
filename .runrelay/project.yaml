@@ -604,3 +604,21 @@ tasks:
       - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig5_clinical_trajectories.png
       - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig5_clinical_trajectories.tiff
       - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/figure_provenance.json
+
+  jicm_recorded_start_sensitivity:
+    description: Post hoc mortality sensitivity replacing antibiotic interval history with recorded predecision start proxies. Retain original cohort, compare identical support populations, and export aggregate results only.
+    command:
+      - .venv/bin/python
+      - scripts/run_jicm_recorded_start_sensitivity.py
+    approval: manual
+    timeout_minutes: 300
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 4
+      wait_minutes: 60
+    artifacts:
+      - outputs/publication_integration/post_iche_extension/start_only_sensitivity/design.json
+      - outputs/publication_integration/post_iche_extension/start_only_sensitivity/point_diagnostics.csv
+      - outputs/publication_integration/post_iche_extension/start_only_sensitivity/bootstrap_diagnostics.json
+      - outputs/publication_integration/post_iche_extension/start_only_sensitivity/mortality_results.csv
