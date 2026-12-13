@@ -148,8 +148,8 @@ def figure2():
     ax.set_ylim(-.6,3.6)
     ax.get_yticklabels()[-1].set_weight("bold")
     ax.text(1.055,1.03,"RD (95% CI), pp",transform=ax.transAxes,weight="bold",fontsize=9)
-    fig.text(.36,.105,"Lower estimated mortality",fontsize=8.3,ha="left",color=GRAY)
-    fig.text(.70,.105,"Higher estimated mortality",fontsize=8.3,ha="right",color=GRAY)
+    fig.text(.18,.105,"Lower estimated mortality",fontsize=8.3,ha="left",color=GRAY)
+    fig.text(.87,.105,"Higher estimated mortality",fontsize=8.3,ha="right",color=GRAY)
     fig.text(.53,.052,"with de-escalation or stopping",fontsize=8.3,ha="center",color=GRAY)
     save(fig,"Fig2_progressive_adjustment")
 
@@ -252,13 +252,13 @@ def figure5(d,c):
     v=legacy.vals(c,"ridge_support:inpatient_hours_no_broad","difference",1)
     fig.text(.36,.272,f"Difference: +{v[0]:.1f} h (95% CI, {v[1]:.1f} to {v[2]:.1f})",fontsize=9,weight="bold")
     label(fig,.235,"c","Coverage gaps and restart after a gap")
-    z=fig.add_axes([.36,.055,.59,.135])
+    z=fig.add_axes([.36,.075,.59,.115])
     gap=[legacy.vals(c,"ridge_support:gap_24h",q)[0] for q in ("treated","control")]
     r=d["conditional_restart"]["ridge_support"]
     restart=[100*r["weighted_treated_restart_fraction"],100*r["weighted_control_restart_fraction"]]
     yy=[3,2,0.8,-.2]; vv=gap+restart
     labs=["Gap: de-escalation or stopping","Gap: continuation",
-          f"Restart: de-escalation or stopping (n={r['treated_gap_n']:,})",
+          f"Restart: de-escalation/stopping (n={r['treated_gap_n']:,})",
           f"Restart: continuation (n={r['control_gap_n']:,})"]
     for j,(y,vv_i) in enumerate(zip(yy,vv)):
         col=[BLUE,GRAY][j%2]
@@ -268,7 +268,7 @@ def figure5(d,c):
           xlabel="Weighted proportion (%)")
     z.tick_params(axis="y",labelsize=8.1)
     clean(z)
-    fig.text(.025,.008,"Gap >=24 h: all admissions. Restart: only admissions with a gap; descriptive conditional proportions.",
+    fig.text(.025,.007,"Gap >=24 h: all admissions. Restart: only admissions with a gap; descriptive conditional proportions.",
              fontsize=7.8,color=GRAY)
     save(fig,"Fig5_clinical_trajectories")
 
