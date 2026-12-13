@@ -503,3 +503,23 @@ tasks:
       wait_minutes: 60
     artifacts:
       - outputs/publication_integration/post_iche_extension/recovery_v2/recovery_pilot.json
+
+  post_iche_recovery_full:
+    description: Run the pilot-validated consistent ridge clinical and mortality extensions together using 1000 shared patient-cluster resamples, with fixed-membership sensitivity and strict-support diagnostics; protected aggregates only.
+    command:
+      - .venv/bin/python
+      - scripts/run_post_iche_recovery_full.py
+    approval: manual
+    timeout_minutes: 900
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 4
+      wait_minutes: 60
+    artifacts:
+      - outputs/publication_integration/post_iche_extension/recovery_v2/full/design.json
+      - outputs/publication_integration/post_iche_extension/recovery_v2/full/point_diagnostics.csv
+      - outputs/publication_integration/post_iche_extension/recovery_v2/full/bootstrap_diagnostics.json
+      - outputs/publication_integration/post_iche_extension/recovery_v2/full/mortality_results.csv
+      - outputs/publication_integration/post_iche_extension/recovery_v2/full/clinical_results.csv
+      - outputs/publication_integration/post_iche_extension/recovery_v2/full/paired_shifts.csv
