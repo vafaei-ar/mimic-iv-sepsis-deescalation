@@ -83,7 +83,7 @@ def figure4(d,m,p):
           xlabel="30-day mortality risk difference (percentage points)")
     a.plot([],[],"o",color=BLUE,label="Common support (7,826)")
     a.plot([],[],"s",color=GRAY,mfc="white",label="Full cohort (9,589)")
-    a.legend(loc="lower right",frameon=False,fontsize=7)
+    a.legend(loc="upper right",frameon=False,fontsize=7)
     panel(a,"a","Adjustment within each population")
     entries=[("ridge_support:ipw:M4","Common support: IPW"),
         ("ridge_support:standardization:M4","Outcome standardization"),
@@ -133,7 +133,7 @@ def figure5(d,c):
           ylim=(1.5,-.5),xlim=(0,100),xlabel="Weighted proportion (%)")
     z.legend(handles=[plt.Rectangle((0,0),1,1,color=BLUE,label="De-escalation"),
                       plt.Rectangle((0,0),1,1,color=GRAY,label="Continuation")],
-             loc="center right",frameon=False,fontsize=7)
+             loc="lower right",frameon=False,fontsize=7)
     panel(z,"c","Coverage gaps and conditional restart")
     save(fig,"Fig5_clinical_trajectories")
 
