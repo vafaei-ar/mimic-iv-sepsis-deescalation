@@ -577,3 +577,30 @@ tasks:
       - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v2/Fig5_clinical_trajectories.png
       - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v2/Fig5_clinical_trajectories.tiff
       - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v2/figure_provenance.json
+
+  post_iche_review_figures_v3:
+    description: Render five review figures with corrected text spacing and rendered text-overlap checks. Preserve earlier exports; no model fitting or row-level outputs.
+    command:
+      - .venv/bin/python
+      - scripts/build_post_iche_review_figures_v3.py
+    approval: manual
+    timeout_minutes: 15
+    requires_gpu: false
+    working_directory: .
+    artifacts:
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig1_target_trial_and_cohort.pdf
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig1_target_trial_and_cohort.png
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig1_target_trial_and_cohort.tiff
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig2_progressive_adjustment.pdf
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig2_progressive_adjustment.png
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig2_progressive_adjustment.tiff
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig3_cross_dataset_outcomes.pdf
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig3_cross_dataset_outcomes.png
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig3_cross_dataset_outcomes.tiff
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig4_common_support_mortality.pdf
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig4_common_support_mortality.png
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig4_common_support_mortality.tiff
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig5_clinical_trajectories.pdf
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig5_clinical_trajectories.png
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/Fig5_clinical_trajectories.tiff
+      - outputs/publication_integration/post_iche_extension/recovery_v2/review_figures_v3/figure_provenance.json
