@@ -622,3 +622,18 @@ tasks:
       - outputs/publication_integration/post_iche_extension/start_only_sensitivity/point_diagnostics.csv
       - outputs/publication_integration/post_iche_extension/start_only_sensitivity/bootstrap_diagnostics.json
       - outputs/publication_integration/post_iche_extension/start_only_sensitivity/mortality_results.csv
+
+  temporal_alignment_wp1:
+    description: Outcome-blinded audit of the historical MIMIC cohort, prescription timing, coverage, ICU status, drug transitions and clinical record availability. Read no mortality columns and fit no models; aggregate output only.
+    command:
+      - .venv/bin/python
+      - scripts/audit_temporal_alignment_wp1.py
+    approval: manual
+    timeout_minutes: 180
+    requires_gpu: false
+    working_directory: .
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/wp1/design_and_parity.json
+      - outputs/publication_integration/temporal_alignment/wp1/coverage_and_icu.json
+      - outputs/publication_integration/temporal_alignment/wp1/drug_class_transitions.json
+      - outputs/publication_integration/temporal_alignment/wp1/measurement_timing.json
