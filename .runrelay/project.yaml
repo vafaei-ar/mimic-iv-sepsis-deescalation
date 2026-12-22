@@ -637,3 +637,18 @@ tasks:
       - outputs/publication_integration/temporal_alignment/wp1/coverage_and_icu.json
       - outputs/publication_integration/temporal_alignment/wp1/drug_class_transitions.json
       - outputs/publication_integration/temporal_alignment/wp1/measurement_timing.json
+
+  temporal_alignment_wp2a:
+    description: Reconstruct cutoff-specific MIMIC covariates on the historical fixed cohort, compare rebuilt hour-72 features and treatment-only ridge diagnostics with the historical reference, and retain the local checkpoint privately. No mortality reads or outcome models.
+    command:
+      - .venv/bin/python
+      - scripts/validate_temporal_wp2_covariates.py
+    approval: manual
+    timeout_minutes: 180
+    requires_gpu: false
+    working_directory: .
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/wp2a/variable_mapping.json
+      - outputs/publication_integration/temporal_alignment/wp2a/feature_parity.json
+      - outputs/publication_integration/temporal_alignment/wp2a/reference_weight_diagnostics.json
+      - outputs/publication_integration/temporal_alignment/wp2a/validation.json
