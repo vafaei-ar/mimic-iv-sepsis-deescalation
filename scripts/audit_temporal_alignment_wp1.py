@@ -239,6 +239,25 @@ def main():
         assumed=win.loc[win.missing_stop_assumed.eq(1)].groupby("hadm_id").size()
         eligible=d.index.isin(total.index)
         audit[f"assumed_stop_admissions_among_covered_{t}_{hi}"]=summarize_binary(d,d.index.isin(assumed.index),eligible)
+        fractions={}
+        for g,m in mask_groups(d).items():
+            sub=win.loc[win.hadm_id.isin(d.index[m])]
+            miss=sub.missing_stop_assumed.eq(1)
+            n,t0=int(miss.sum()),len(sub)
+            ok=(safe_pair(n,t0) and sub.hadm_id.nunique()>=MIN and
+                (not n or sub.loc[miss,"hadm_id"].nunique()>=MIN) and
+                (n==t0 or sub.loc[~miss,"hadm_id"].nunique()>=MIN))
+            fractions[g]=(n,t0,ok)
+        hidden=not all(x[2] for x in fractions.values())
+        audit[f"assumed_stop_order_fraction_{t}_{hi}"]={g:{"n":None if hidden else n,
+             "denominator":None if hidden else total,"percent":None if hidden else round(100*n/total,2),
+             "suppressed":hidden} for g,(n,total,_) in fractions.items()}
+    loss_bins=pd.Series(np.select([loss.isna(),loss.le(60),loss.le(72),loss.lt(96)],
+         ["no_observed_end","48-60",">60-72",">72-<96"],default="96"),index=d.index)
+    audit["first_observed_loss_bins"]=partition(d,loss_bins,
+         ["48-60",">60-72",">72-<96","96","no_observed_end"])
+    audit["last_end_by72"]=summarize_binary(d,end.le(72))
+    audit["full_window_coverage"]=summarize_binary(d,u.ge(24-EPS))
     progress(2,"Coverage, duration and per-admission classification parity")
     classes={"anti_mrsa_iv":b.loc[b.drug_lower.str.contains(ANTI_MRSA_PATTERN,na=False)],
              "antipseudomonal_iv":b.loc[b.drug_lower.str.contains(ANTIPSEUDOMONAL_PATTERN,na=False)],
@@ -268,6 +287,17 @@ def main():
         drug[f"agent_{name}_loss"]=summarize_binary(d,pre&~post)
         drug[f"agent_{name}_retained"]=summarize_binary(d,pre&post)
         drug[f"agent_{name}_gain"]=summarize_binary(d,~pre&post)
+    # Apply complementary suppression to related transition families, so
+    # pre/post counts cannot reveal a suppressed loss or gain by subtraction.
+    def suppress_family(keys):
+        if any(v["suppressed"] for k in keys for v in drug[k].values()):
+            for k in keys:
+                for v in drug[k].values():
+                    v.update(n=None,percent=None,suppressed=True)
+    for name in classes:
+        suppress_family([k for k in drug if k.startswith(name+"_") or k.startswith("loss_"+name+"_")])
+    for name in agents:
+        suppress_family([k for k in drug if k.startswith("agent_"+name+"_")])
     progress(3,"Drug-class and agent changes")
     stays=io.read_csv_filtered(source,"icu/icustays.csv.gz",usecols=["hadm_id","stay_id","intime","outtime"],
         parse_dates=["intime","outtime"],filter_func=lambda c:c.hadm_id.isin(ids))
