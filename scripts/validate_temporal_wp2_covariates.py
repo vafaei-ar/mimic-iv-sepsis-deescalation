@@ -250,10 +250,21 @@ def diagnostics(d):
     g["support_n"]=int(len(sub)); g["support_treated"]=int(sub.A.sum())
     return g
 
+def smoke_tests():
+    t=pd.Timestamp("2000-01-01")
+    d=pd.DataFrame({"stay_id":[1],"hadm_id":[2],"decision_time":[t+pd.Timedelta(hours=48)]})
+    raw=pd.DataFrame({"stay_id":[1,1,1],"charttime":[t+pd.Timedelta(hours=h) for h in (47,48,49)],"itemid":[10,10,10],"valuenum":[1.,2.,3.]})
+    with cutoff_cache({"icu/chartevents.csv.gz":(raw,"stay_id")},d):
+        x=f.read_csv_filtered(None,"icu/chartevents.csv.gz",usecols=["stay_id","charttime","itemid","valuenum"])
+        require(x.valuenum.tolist()==[1.,2.],"Exact-cutoff cache test failed")
+    require(len(make_mapping())==len(FULL),"Incomplete mapping")
+    require(f.read_csv_filtered is io.read_csv_filtered and repair.read_csv_filtered is io.read_csv_filtered,"Reader restoration failed")
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     stage="reference"
     try:
+        smoke_tests()
         mapping=make_mapping()
         write_json("variable_mapping.json",mapping)
         d=reference()
@@ -309,7 +320,7 @@ def main():
                 "all_72_features_equal_historical":bool(exact),
                 "mismatched_variables":[r["variable"] for r in rows if not r["reference_vs_rebuilt72_exact"]],
                 "historical_reference_gate":bool(historic_ok),"mortality_read":False,
-                "outcome_models_fitted":False,"treatment_only_ridge_diagnostics":True,
+                "outcome_models_fitted":False,"treatment_only_ridge_diagnostics":True,"synthetic_tests_passed":True,
                 "wp2b_authorized":False,"plan_sha256":digest(audit.PLAN),
                 "checkpoint_sha256":digest(target),"checkpoint_local_basename":target.name,
                 "notes":["Both cutoff rows use the same fixed cohort and legacy feature algorithms. Point windows are inclusive at exact cutoff, as in historical M4; interval overlaps remain half-open. This implementation clarification is documented before new outcome estimates.",
