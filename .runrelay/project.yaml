@@ -687,3 +687,19 @@ tasks:
       - outputs/publication_integration/temporal_alignment/wp3/restart_risk_sets.json
       - outputs/publication_integration/temporal_alignment/wp3/vasopressor_partition.json
       - outputs/publication_integration/temporal_alignment/wp3/validation.json
+
+  temporal_alignment_wp4:
+    description: Reconstruct hour-48 candidate eligibility from source admissions, validate historical membership, assess early events, treatment trajectories, longitudinal record availability and limited baseline overlap. Feasibility only; no treatment-effect model.
+    command:
+      - .venv/bin/python
+      - scripts/audit_temporal_alignment_wp4.py
+    approval: manual
+    timeout_minutes: 180
+    requires_gpu: false
+    working_directory: .
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/wp4/candidate_and_early_events.json
+      - outputs/publication_integration/temporal_alignment/wp4/observed_trajectories.json
+      - outputs/publication_integration/temporal_alignment/wp4/measurement_availability.json
+      - outputs/publication_integration/temporal_alignment/wp4/baseline_support_screen.json
+      - outputs/publication_integration/temporal_alignment/wp4/validation.json
