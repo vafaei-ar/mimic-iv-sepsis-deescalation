@@ -652,3 +652,23 @@ tasks:
       - outputs/publication_integration/temporal_alignment/wp2a/feature_parity.json
       - outputs/publication_integration/temporal_alignment/wp2a/reference_weight_diagnostics.json
       - outputs/publication_integration/temporal_alignment/wp2a/validation.json
+
+  temporal_alignment_wp2b:
+    description: Approved fixed-cohort six-cell methodological grid and historical progressive/block comparisons using uniform ridge and shared patient-cluster bootstrap. Validate WP2a checkpoint and historical mortality parity first; export aggregate diagnostics and intervals only.
+    command:
+      - .venv/bin/python
+      - scripts/run_temporal_alignment_wp2b.py
+    approval: manual
+    timeout_minutes: 300
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 4
+      wait_minutes: 60
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/wp2b/design.json
+      - outputs/publication_integration/temporal_alignment/wp2b/point_diagnostics.csv
+      - outputs/publication_integration/temporal_alignment/wp2b/balance.csv
+      - outputs/publication_integration/temporal_alignment/wp2b/model_intervals.csv
+      - outputs/publication_integration/temporal_alignment/wp2b/paired_contrasts.csv
+      - outputs/publication_integration/temporal_alignment/wp2b/bootstrap_diagnostics.json
