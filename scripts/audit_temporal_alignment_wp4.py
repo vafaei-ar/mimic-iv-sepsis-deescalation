@@ -257,6 +257,8 @@ def main():
         legacy72=series(d,vi,lambda p:overlap(p,66,72))
         hist=old_alive96&m72&~legacy72&overlap48_72
         require(set(d.index[hist])==set(original.index),"Historical admission membership parity")
+        require(d.loc[original.index,"first_broad_time"].equals(original.first_broad_time),"Historical anchor parity")
+        require(series(original,bp,lambda p:not overlap(p,72,96)).astype(int).eq(original.A).all(),"Historical treatment parity")
         # Original index-stay stability rule is an audited alternative. Primary
         # candidate uses all ICU stays and excludes cancelled/rewritten events.
         eligible=candidate0&m48&~press48
@@ -414,7 +416,7 @@ def main():
                       "Storetime is a proxy for record availability, not verified clinician knowledge. Lab units are not harmonized; lab overlap screen uses missingness only. ICU chart numeric presence does not validate derived scores.",
                       "eMAR schema inspected only; administration linkage/completeness not established. No order-revision times verified."]})
         save("baseline_support_screen.json",screen)
-        save("validation.json",{"status":"complete","historical_exact_membership":True,"historical_n":len(original),
+        save("validation.json",{"status":"complete","historical_exact_membership":True,"historical_anchor_and_treatment_parity":True,"historical_n":len(original),
              "candidate_n":len(cand),"synthetic_tests_passed":True,"longitudinal_effect_estimated":False,
              "longitudinal_positivity_established":False,"new_protocol_approved":False,
              "gate":"Independent methods review and explicit protocol approval required; no automatic causal-effect run.",
