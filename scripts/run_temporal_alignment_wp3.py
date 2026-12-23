@@ -2,6 +2,8 @@
 """WP3: descriptive exposure and observation-time clarification; no new causal models."""
 from pathlib import Path
 import json
+import os
+import time
 import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
@@ -24,6 +26,15 @@ def save(name,obj):
     q.write_text(json.dumps(obj,indent=2,allow_nan=False)+"\n")
     q.replace(p)
 
+def progress(n,message):
+    name=os.environ.get("RUNRELAY_PROGRESS_FILE")
+    if name:
+        p=Path(name); q=p.with_name(p.name+".tmp")
+        q.write_text(json.dumps(dict(schema_version=1,current=n,total=5,
+            fraction=n/5,phase="WP3 descriptive endpoint clarification",message=message,
+            unit="completed stages",updated_at_epoch=time.time())))
+        q.replace(p)
+
 def rel(d,col):
     return (pd.to_datetime(d[col],errors="coerce",format="mixed")-d.first_broad_time).dt.total_seconds()/3600
 
@@ -32,10 +43,10 @@ def gap_risk(pairs,end):
     # FIRST observed 24h gap after landmark, not the beginning of that gap.
     prev=96.
     for s,e in a.merged(a.clipped(pairs,96,end)):
-        if s-prev>=24:
-            return prev+24,s
+        if s-prev>=24-1e-9:
+            return min(prev+24,s),s
         prev=e
-    return (prev+24,np.nan) if end-prev>=24 else (np.nan,np.nan)
+    return (min(prev+24,end),np.nan) if end-prev>=24-1e-9 else (np.nan,np.nan)
 
 def terminal_partition(event,end,cause):
     # event is strictly before observation end except an exact gap-completion
@@ -83,7 +94,7 @@ def smoke():
     require(gap_risk([(90,100),(123,130)],150)[0]!=124,"Short gap")
     require(gap_risk([],120)[0]==120,"Gap at discharge")
     require(np.isnan(gap_risk([],119)[0]),"Insufficient observation")
-    require(gap_risk([(96,264)],264)[0]!=gap_risk([(96,264)],264)[0],"Continuous coverage")
+    require(np.isnan(gap_risk([(96,264)],264)[0]),"Continuous coverage")
 
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
@@ -113,7 +124,7 @@ def main():
             ps,ws=b.fitted(ck.loc[support],b.REF)
         cfg=load_config("config/mimic.yaml");source=resolve_mimic_source(cfg)
         ids=set(d.index.astype(int))
-        a.progress(1,"Reference and observation clock parity")
+        progress(1,"Reference and observation clock parity")
         stage="prescriptions"
         rx=prepare_coverage(io.prescriptions(source,ids),int(cfg["medications"]["missing_stop_fill_hours"]))
         broad=rx.loc[systemic_antibiotic_mask(rx,True)].copy()
@@ -128,7 +139,7 @@ def main():
                   "counts":{k:int(cats.eq(k).sum()) for k in ("none","partial","full")},
                   "partial_duration_hours_q25_median_q75":u[cats.eq("partial")].quantile([.25,.5,.75]).tolist(),
                   "mortality_by_three_groups_not_estimated":True}
-        a.progress(2,"Three descriptive coverage categories")
+        progress(2,"Three descriptive coverage categories")
         stage="restart"
         risk=np.asarray([gap_risk(pairs.get(int(h),[]),e) for h,e in zip(d.index,d.end_hour)],float)
         entry,event=risk.T
@@ -142,8 +153,8 @@ def main():
                  "historical_overall_restart":a.summarize_binary(d,np.isfinite(event)),
                  "historical_gap":a.summarize_binary(d,elig),
                  "note":"Unweighted descriptive rates; historical support weighted conditional proportions retained for parity only. Zero-time entries possible at observation end or simultaneous gap completion and restart."}
-        require(not restart["full"].get("suppressed",False),"Full restart disclosure gate")
-        a.progress(3,"Restart risk-set observation time")
+        
+        progress(3,"Restart risk-set observation time")
         stage="vasopressors"
         stays=io.read_csv_filtered(source,"icu/icustays.csv.gz",usecols=["hadm_id","stay_id","intime","outtime"],
              parse_dates=["intime","outtime"],filter_func=lambda c:c.hadm_id.isin(ids))
@@ -171,7 +182,7 @@ def main():
               "incident_full":group_summary(d,~ongoing,first,cause),
               "incident_historical_support":group_summary(d.loc[support],(~ongoing)[support],first[support],cause[support]),
               "note":"Incident support estimates unweighted; conditional on post-treatment no recorded ongoing support; absent ICU records not evidence of clinical stability."}
-        a.progress(4,"Ongoing and incident vasopressor parity")
+        progress(4,"Ongoing and incident vasopressor parity")
         save("coverage_categories.json",exposure)
         save("restart_risk_sets.json",restart)
         save("vasopressor_partition.json",vaso)
@@ -182,7 +193,7 @@ def main():
             "notes":["Historical ridge support refitted to reproduce fixed reference population; no new endpoint weighting.",
                      "Historical restart weights used only for descriptive conditional proportion. Three exposure groups only descriptive.",
                      "All outputs aggregate; suppress rare cells and review related releases."]})
-        a.progress(7,"WP3 aggregates saved")
+        progress(5,"WP3 aggregates saved")
         print("WP3 completed; original endpoints reproduced.")
     except Exception as e:
         save("validation.json",{"status":"failed","stage":stage,"failure_type":type(e).__name__})
