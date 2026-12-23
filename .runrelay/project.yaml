@@ -672,3 +672,18 @@ tasks:
       - outputs/publication_integration/temporal_alignment/wp2b/model_intervals.csv
       - outputs/publication_integration/temporal_alignment/wp2b/paired_contrasts.csv
       - outputs/publication_integration/temporal_alignment/wp2b/bootstrap_diagnostics.json
+
+  temporal_alignment_wp3:
+    description: Clarify partial versus full broad coverage and descriptive incident vasopressor and restart risk sets on the validated fixed cohort. Historical parity checks; aggregate outputs only, no new causal models.
+    command:
+      - .venv/bin/python
+      - scripts/run_temporal_alignment_wp3.py
+    approval: manual
+    timeout_minutes: 120
+    requires_gpu: false
+    working_directory: .
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/wp3/coverage_categories.json
+      - outputs/publication_integration/temporal_alignment/wp3/restart_risk_sets.json
+      - outputs/publication_integration/temporal_alignment/wp3/vasopressor_partition.json
+      - outputs/publication_integration/temporal_alignment/wp3/validation.json
