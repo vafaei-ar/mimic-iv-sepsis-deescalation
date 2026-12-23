@@ -91,11 +91,20 @@ def trajectory(pairs,end):
     if a.duration(pairs,72,96)<=EPS: return "absence72_96"
     return "other_full_observation"
 
+def cessation_compatible(pairs,end):
+    # Candidate 24h grace-period proxy: uninterrupted coverage from 48 until
+    # cessation by 72, then no restart through 96. Only assess observed paths.
+    if end<96-EPS: return False
+    z=a.merged(a.clipped(pairs,48,96))
+    return bool(len(z)==1 and abs(z[0][0]-48)<=EPS and z[0][1]<=72+EPS)
+
 def smoke():
     require(trajectory([(20,100)],96)=="continuous48_96","Sustained pattern")
     require(trajectory([(20,60)],96)=="absence72_96","Cessation pattern")
     require(trajectory([(20,80)],96)=="other_full_observation","Partial pattern")
     require(trajectory([(20,100)],80)=="truncated_before96","Early event retained")
+    require(cessation_compatible([(20,60)],96) and not cessation_compatible([(20,54),(58,60)],96),"Cessation compatibility")
+    require(not cessation_compatible([(20,60)],80),"Truncated path is not assigned")
     require(a.active([(20,49)],48) and not a.active([(20,48)],48),"Half-open eligibility")
     require(overlap([(41,43)],42,48) and not overlap([(40,42)],42,48),"Stability boundary")
 
@@ -170,6 +179,9 @@ def support(d,baseline,mask,labels):
                 r[str(g)]={"ess":stats.effective_sample_size(s.SW_A),
                     "ps_q05_median_q95":s.ps_den.quantile([.05,.5,.95]).tolist(),
                     "outside_support":binary(~s.ps_den.between(.05,.95))}
+            if r["outside_support"]["suppressed"] or any(r[str(g)]["outside_support"]["suppressed"] for g in (0,1)):
+                for obj in (r,r["0"],r["1"]):
+                    obj["outside_support"]={"suppressed":True}
             return r
     except Exception as e:
         return {"status":"diagnostic_failed","failure_type":type(e).__name__}
@@ -206,7 +218,7 @@ def main():
         # Inpatient event ascertainment, with explicit discharge-time fallback.
         dt=d.deathtime.where(d.deathtime.notna(),d.dischtime.where(d.hospital_expire_flag.eq(1)))
         dh=relative(d.assign(inpatient_death=dt),"inpatient_death")
-        alive48=dis.gt(48)&(dh.isna()|dh.gt(48))
+        alive48=relative(d,"admittime").le(48)&dis.gt(48)&(dh.isna()|dh.gt(48))
         old_alive96=dis.gt(96)&(historical_death.isna()|historical_death.gt(96))
         flow["alive_hospitalized48"]=int(alive48.sum())
         flow["active_broad48"]=int((alive48&active48).sum())
@@ -293,7 +305,7 @@ def main():
         traj={"all_candidates":partition(labels,order),
               "icu_at48_candidates":partition(labels[cand.icu48],order),
               "active_broad_by_hour":[],"coverage_in_observed_windows":[],
-              "note":"Descriptive observed extreme patterns only. Early events retained separately, not assigned to a treatment group. No adherence or censoring model is fitted."}
+              "note":"Descriptive observed extreme patterns only. Early events retained separately, not assigned to a treatment group. Strict single-spell cessation is a separate descriptive compatibility proxy for a possible 24h grace period. No adherence or censoring model is fitted."}
         for h in (48,54,60,66,72,78,84,90,96):
             elig=cand.observation_end.gt(h)
             active=series(cand,bp,lambda p:a.active(p,h))
@@ -305,6 +317,12 @@ def main():
             absent=series(cand,bp,lambda p:a.duration(p,lo,hi)<=EPS)
             traj["coverage_in_observed_windows"].append({"window":[lo,hi],"patterns":partition(
                 np.select([full[e],absent[e]],["full","none"],default="partial"),["full","partial","none"])})
+        strict_stop=pd.Series([cessation_compatible(bp.get(int(h),[]),e) for h,e in zip(cand.index,cand.observation_end)],index=cand.index)
+        require((~strict_stop|labels.eq("absence72_96")).all(),"Strict cessation subset")
+        traj["strict_single_spell_cessation_by72_then_no_restart"]=binary(strict_stop)
+        traj["strict_cessation_among_absence72_96"]=binary(strict_stop,labels.eq("absence72_96"))
+        traj["strict_cessation_or_continuous"]={"all_candidates":binary(strict_stop|labels.eq("continuous48_96")),
+             "icu_at48_candidates":binary(strict_stop|labels.eq("continuous48_96"),cand.icu48)}
         baseline=pd.DataFrame(index=cand.index)
         baseline["age"]=cand.anchor_age
         baseline["male"]=cand.gender.eq("M").astype(int)
@@ -358,8 +376,9 @@ def main():
         # Feasibility of urine and infusion measurements: recorded event
         # availability does not imply a valid value or verified absence.
         urineitems=select_d_items(source,{"urine_output":r"urine|foley|void|urinary"})
+        urine_stays=set(candstays.stay_id); urine_ids=set(urineitems.itemid)
         urine=io.read_csv_filtered(source,"icu/outputevents.csv.gz",usecols=["hadm_id","stay_id","itemid","charttime","value"],
-             filter_func=lambda c:c.stay_id.isin(set(candstays.stay_id))&c.itemid.isin(set(urineitems.itemid)))
+             filter_func=lambda c:c.stay_id.isin(urine_stays)&c.itemid.isin(urine_ids))
         urine=urine.merge(cand[["first_broad_time","observation_end"]],left_on="hadm_id",right_index=True)
         urine["hour"]=relative(urine,"charttime")
         urine["valid"]=pd.to_numeric(urine.value,errors="coerce").notna()
@@ -376,10 +395,10 @@ def main():
                 "note":"Recorded support overlap, absence may reflect lack of observation."})
         progress(6,"ICU and longitudinal observation availability")
         stage="support"
-        extreme=labels.isin(["continuous48_96","absence72_96"])
+        extreme=labels.eq("continuous48_96")|strict_stop
         screen={"all_hospital_extreme_patterns":support(cand,baseline,extreme,labels),
                 "icu_at48_extreme_patterns":support(cand,baseline,extreme&cand.icu48,labels),
-                "note":"Retrospective baseline-only screen among fully observed extreme patterns. Does not establish sequential positivity, censoring weights, treatment assignment, or causal effects."}
+                "note":"Retrospective baseline-only screen among fully observed strict single-spell cessation by 72 with no restart and continuous 48-96 patterns. Does not establish sequential positivity, censoring weights, treatment assignment, or causal effects."}
         source_schema={}
         for path in ("hosp/prescriptions.csv.gz","hosp/emar.csv.gz","hosp/emar_detail.csv.gz",
                      "hosp/labevents.csv.gz","icu/chartevents.csv.gz","icu/inputevents.csv.gz"):
