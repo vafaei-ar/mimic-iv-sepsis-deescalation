@@ -703,3 +703,21 @@ tasks:
       - outputs/publication_integration/temporal_alignment/wp4/measurement_availability.json
       - outputs/publication_integration/temporal_alignment/wp4/baseline_support_screen.json
       - outputs/publication_integration/temporal_alignment/wp4/validation.json
+
+  temporal_alignment_verify:
+    description: Verify canonical aggregate hashes, independently recompute point diagnostics and full balance, and replay original bootstrap draws to check existing results. No new scientific comparisons.
+    command:
+      - .venv/bin/python
+      - scripts/verify_temporal_alignment_results.py
+    approval: manual
+    timeout_minutes: 300
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 4
+      wait_minutes: 60
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/verification/artifact_integrity.json
+      - outputs/publication_integration/temporal_alignment/verification/point_and_balance_verification.json
+      - outputs/publication_integration/temporal_alignment/verification/interval_verification.json
+      - outputs/publication_integration/temporal_alignment/verification/verification.json
