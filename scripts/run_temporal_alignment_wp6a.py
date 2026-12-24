@@ -123,7 +123,7 @@ class Intervals:
             union=a.merged(pairs)
             eligible=a.active(union,0) and a.duration(union,48,72)>0
             post=a.clipped(union,72,96);u=sum(t-s for s,t in post)
-            cat=0 if u<=a.EPS else 1 if u<6 else 2 if u<12 else 3 if u<24-a.EPS else 4
+            cat=0 if u==0 else 1 if u<6 else 2 if u<12 else 3 if u<24-a.EPS else 4
             late=a.clipped(union,48,96)
             z[i]=[eligible,cat,len(post)>1,a.active(union,48),a.crosses(pairs,72),u,max((t for s,t in late),default=0)]
         return z
@@ -210,6 +210,7 @@ def main():
         bins=cov["coverage_duration_bins"]["overall"]["counts"]
         check([int((p[:,1]==k).sum()) for k in range(5)]==[bins[k] for k in ["0",">0-<6","6-<12","12-<24","24"]],"Coverage calibration parity")
         check(int(p[:,2].sum())==cov["gap_then_new_segment_72_96"]["overall"]["n"],"Gap parity")
+        check(int(p[:,3].sum())==cov["active_48"]["overall"]["n"] and int(p[:,4].sum())==cov["crossing_72"]["overall"]["n"],"Timing margin parity")
         stage="observed"
         with threadpool_limits(limits=1):obs=diagnostics(d)
         old=pd.read_csv(ROOT/"wp2b/point_diagnostics.csv").set_index(["target","model"])
