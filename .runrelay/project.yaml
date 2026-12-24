@@ -739,3 +739,44 @@ tasks:
       - outputs/publication_integration/temporal_alignment/manuscript_figures_v1/Fig3_mortality_specification.pdf
       - outputs/publication_integration/temporal_alignment/manuscript_figures_v1/Fig3_mortality_specification.png
       - outputs/publication_integration/temporal_alignment/manuscript_figures_v1/figure_provenance.json
+
+  temporal_alignment_wp6a:
+    description: Outcome-blinded structural coupling benchmark with 200 joint permutations and 200 duration-resampled calibrated interval simulations. Aggregate diagnostics only, no mortality read.
+    command:
+      - .venv/bin/python
+      - scripts/run_temporal_alignment_wp6a.py
+    approval: manual
+    timeout_minutes: 240
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 4
+      wait_minutes: 240
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/wp6a/design.json
+      - outputs/publication_integration/temporal_alignment/wp6a/benchmark_models.csv
+      - outputs/publication_integration/temporal_alignment/wp6a/benchmark_contrasts.csv
+      - outputs/publication_integration/temporal_alignment/wp6a/calibration_diagnostics.csv
+      - outputs/publication_integration/temporal_alignment/wp6a/validation.json
+
+
+  temporal_alignment_wp6b:
+    description: Evaluate both B and D reference-support definitions with shared six-model refits and the original 1000 patient-cluster bootstrap seeds. Aggregate outputs only.
+    command:
+      - .venv/bin/python
+      - scripts/run_temporal_alignment_wp6b.py
+    approval: manual
+    timeout_minutes: 240
+    requires_gpu: false
+    working_directory: .
+    resources:
+      cpu_cores: 4
+      wait_minutes: 240
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/wp6b/design.json
+      - outputs/publication_integration/temporal_alignment/wp6b/support_populations.json
+      - outputs/publication_integration/temporal_alignment/wp6b/point_diagnostics.csv
+      - outputs/publication_integration/temporal_alignment/wp6b/balance.csv
+      - outputs/publication_integration/temporal_alignment/wp6b/model_intervals.csv
+      - outputs/publication_integration/temporal_alignment/wp6b/paired_contrasts.csv
+      - outputs/publication_integration/temporal_alignment/wp6b/validation.json
