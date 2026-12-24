@@ -58,7 +58,7 @@ def fig1(cov):
     fig=plt.figure(figsize=(7.1,5.35))
     gs=fig.add_gridspec(2,3,height_ratios=[.91,1.12],
        left=.10,right=.98,top=.94,bottom=.12,wspace=.52,hspace=.68)
-    ax=fig.add_subplot(gs[0,:]);label(ax,"A")
+    ax=fig.add_subplot(gs[0,:]);ax.text(-.055,1.06,"A",transform=ax.transAxes,weight="bold",fontsize=10,va="top",ha="left")
     ax.set_xlim(-4,111);ax.set_ylim(-.15,3.6)
     ax.set_yticks([]);ax.set_xticks([0,24,48,72,96])
     ax.set_xlabel("Hours from first qualifying broad-spectrum exposure")
