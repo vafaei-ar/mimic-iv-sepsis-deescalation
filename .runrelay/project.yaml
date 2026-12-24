@@ -721,3 +721,21 @@ tasks:
       - outputs/publication_integration/temporal_alignment/verification/point_and_balance_verification.json
       - outputs/publication_integration/temporal_alignment/verification/interval_verification.json
       - outputs/publication_integration/temporal_alignment/verification/verification.json
+
+  temporal_alignment_figures:
+    description: Generate three publication figures from checksum-verified aggregate results only; no patient-level data reads or new estimates.
+    command:
+      - .venv/bin/python
+      - scripts/plot_temporal_manuscript_figures.py
+    approval: manual
+    timeout_minutes: 20
+    requires_gpu: false
+    working_directory: .
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v1/Fig1_temporal_audit.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v1/Fig1_temporal_audit.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v1/Fig2_overlap_six_cell.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v1/Fig2_overlap_six_cell.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v1/Fig3_mortality_specification.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v1/Fig3_mortality_specification.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v1/figure_provenance.json
