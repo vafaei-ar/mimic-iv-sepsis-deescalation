@@ -25,7 +25,7 @@ def readcsv(p,keys):return pd.read_csv(ROOT/p).set_index(keys,verify_integrity=T
 def save(fig,stem):return v1.save(fig,stem)
 def benchmark(bench,paired,point):
     fig,axs=plt.subplots(2,3,figsize=(7.1,4.25),sharex="col")
-    fig.subplots_adjust(left=.215,right=.98,top=.87,bottom=.20,wspace=.32,hspace=.48)
+    fig.subplots_adjust(left=.215,right=.98,top=.80,bottom=.20,wspace=.32,hspace=.58)
     metrics=[("ess_absence","Change in ESS",1),("outside_support_fraction","Change outside PS range (pp)",100),
              ("treatment_auc_patient_disjoint","Change in treatment AUC",1)]
     scenarios=[("Observed",OBS,"o"),("permutation",PERM,"s"),("interval_simulation",SIM,"^")]
@@ -48,14 +48,15 @@ def benchmark(bench,paired,point):
                     val,lo,hi=r["median"],r.p025,r.p975
                 ax.hlines(y,lo*scale,hi*scale,color=c,lw=1.35)
                 ax.plot(val*scale,y,marker=m,color=c,ms=4.6,ls="none")
-            ax.set_yticks([0,1,2],["Observed","Permutation","Interval simulation"] if j==0 else [])
+            ax.set_yticks([0,1,2],["Observed","Permutation","Interval simulation"])
+            if j!=0:ax.tick_params(axis="y",labelleft=False)
             ax.set_ylim(2.5,-.5);v1.grid(ax,"x")
             ax.xaxis.set_major_locator(MaxNLocator(4))
             ax.tick_params(axis="y",length=0)
             if i==0:ax.set_title(title,pad=11)
             if i==1:
                 ax.set_xlabel(["Effective sample size","Percentage points","AUC units"][j])
-            if j==0:ax.text(-.02,1.10,("A  Clinical cutoff 48 h (C − B)" if i==0 else "B  Clinical cutoff 72 h (F − E)"),
+            if j==0:ax.text(-.02,1.37 if i==0 else 1.08,("A  Clinical cutoff 48 h (C − B)" if i==0 else "B  Clinical cutoff 72 h (F − E)"),
                           transform=ax.transAxes,fontsize=9,weight="bold",ha="left",va="bottom")
     # Zero is meaningful for all change metrics; ensure visible without hiding ranges.
     for j in range(3):
@@ -86,7 +87,7 @@ def mortality(mi,pc,pop):
         ax.legend(handles=[Line2D([0],[0],marker=marks[t],color=colors[t],ls="-",
           label=f"{titles[t]} ({counts[t]:,})",ms=4) for t in pair],loc="lower center",
           bbox_to_anchor=(.5,1.01),frameon=False,fontsize=7.5)
-    ax=fig.add_subplot(gs[1,:]);v1.label(ax,"C")
+    ax=fig.add_subplot(gs[1,:]);ax.text(-.08,1.05,"C",transform=ax.transAxes,fontsize=10,weight="bold",va="top")
     for j,contrast in enumerate(("C_minus_B","F_minus_E")):
         for k,t in enumerate(titles):
             y=j*5+k
