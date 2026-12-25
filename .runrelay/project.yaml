@@ -780,3 +780,23 @@ tasks:
       - outputs/publication_integration/temporal_alignment/wp6b/model_intervals.csv
       - outputs/publication_integration/temporal_alignment/wp6b/paired_contrasts.csv
       - outputs/publication_integration/temporal_alignment/wp6b/validation.json
+
+  temporal_alignment_coupling_figures:
+    description: Generate final coupling manuscript figure set from hash-verified WP1-WP6 aggregate outputs. No patient-level reads or new estimates.
+    command:
+      - .venv/bin/python
+      - scripts/plot_coupling_manuscript_figures.py
+    approval: manual
+    timeout_minutes: 20
+    requires_gpu: false
+    working_directory: .
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig1_temporal_audit.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig1_temporal_audit.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig2_overlap_six_cell.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig2_overlap_six_cell.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig3_coupling_benchmark.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig3_coupling_benchmark.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/FigS3_mortality_support.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/FigS3_mortality_support.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/figure_provenance.json
