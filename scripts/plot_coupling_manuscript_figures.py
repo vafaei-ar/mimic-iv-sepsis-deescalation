@@ -12,7 +12,7 @@ from matplotlib.ticker import MaxNLocator
 import plot_temporal_manuscript_figures as v1
 
 ROOT=v1.ROOT
-OUT=ROOT/"manuscript_figures_v2"
+OUT=ROOT/"manuscript_figures_v3"
 INPUTS={**v1.INPUTS,
  "wp6a/benchmark_contrasts.csv":"539f663ab16a7484bcad1911cef496c7e45fef1d048b4ca7028bd3c477ac3d47",
  "wp6a/validation.json":"11aba4995faae2c66bf131c9f37f4edf86f3b7effa754bf94c4e72168b61f875",
@@ -25,9 +25,9 @@ def readcsv(p,keys):return pd.read_csv(ROOT/p).set_index(keys,verify_integrity=T
 def save(fig,stem):return v1.save(fig,stem)
 def benchmark(bench,paired,point):
     fig,axs=plt.subplots(2,3,figsize=(7.1,4.25),sharex="col")
-    fig.subplots_adjust(left=.215,right=.98,top=.80,bottom=.20,wspace=.32,hspace=.58)
-    metrics=[("ess_absence","Change in ESS",1),("outside_support_fraction","Change outside PS range (pp)",100),
-             ("treatment_auc_patient_disjoint","Change in treatment AUC",1)]
+    fig.subplots_adjust(left=.215,right=.98,top=.80,bottom=.25,wspace=.32,hspace=.58)
+    metrics=[("ess_absence","ESS change",1),("outside_support_fraction","Outside-range change (pp)",100),
+             ("treatment_auc_patient_disjoint","Treatment AUC change",1)]
     scenarios=[("Observed",OBS,"o"),("permutation",PERM,"s"),("interval_simulation",SIM,"^")]
     for i,contrast in enumerate(["C_minus_B","F_minus_E"]):
         for j,(metric,title,scale) in enumerate(metrics):
@@ -63,12 +63,12 @@ def benchmark(bench,paired,point):
         l,h=axs[0,j].get_xlim();l=min(l,0);h=max(h,0);pad=(h-l)*.04
         for ax in axs[:,j]:
             ax.set_xlim(l-pad,h+pad);ax.axvline(0,color=GRAY,ls=":",lw=.85)
-    fig.text(.215,.09,"Observed: 95% cluster-bootstrap intervals for ESS and overlap (AUC point only).",fontsize=7.5)
-    fig.text(.215,.055,"Benchmarks: median and 2.5th–97.5th Monte Carlo percentiles, 200 replicates each.",fontsize=7.5)
+    fig.text(.08,.10,"Observed: 95% cluster-bootstrap intervals for ESS and overlap (AUC point only).",fontsize=7.5)
+    fig.text(.08,.06,"Benchmarks: median and 2.5th–97.5th Monte Carlo percentiles, 200 replicates each.",fontsize=7.5)
     return save(fig,"Fig3_coupling_benchmark")
 def mortality(mi,pc,pop):
     fig=plt.figure(figsize=(7.1,5.65))
-    gs=fig.add_gridspec(2,2,height_ratios=[1,1.10],left=.14,right=.98,bottom=.17,top=.93,wspace=.40,hspace=.58)
+    gs=fig.add_gridspec(2,2,height_ratios=[1,1.10],left=.14,right=.98,bottom=.19,top=.86,wspace=.40,hspace=.52)
     panels=[("full","historical_F_support"),("B_support","D_support")]
     titles={"full":"Full cohort","historical_F_support":"Historical M4 support","B_support":"B support","D_support":"D support"}
     counts={"full":9589,**{k:v["n"] for k,v in pop["populations"].items()}}
@@ -98,7 +98,7 @@ def mortality(mi,pc,pop):
     ax.set_ylim(8.6,-.6);ax.set_xlim(-2,6.5);ax.axvline(0,ls=":",color=GRAY,lw=.9)
     v1.grid(ax,"x");ax.set_xlabel("Paired change in mortality RD (percentage points)")
     ax.legend(handles=[Line2D([0],[0],marker=marks[t],color=colors[t],ls="-",label=titles[t],ms=4) for t in titles],
-         ncol=2,loc="upper center",bbox_to_anchor=(.5,-.24),frameon=False,fontsize=7.5)
+         ncol=2,loc="upper center",bbox_to_anchor=(.5,-.22),frameon=False,fontsize=7.5)
     return save(fig,"FigS3_mortality_support")
 def main():
     OUT.mkdir(parents=True,exist_ok=True);v1.OUT=OUT
