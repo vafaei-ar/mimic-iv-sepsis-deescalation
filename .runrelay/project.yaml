@@ -791,12 +791,12 @@ tasks:
     requires_gpu: false
     working_directory: .
     artifacts:
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig1_temporal_audit.pdf
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig1_temporal_audit.png
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig2_overlap_six_cell.pdf
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig2_overlap_six_cell.png
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig3_coupling_benchmark.pdf
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/Fig3_coupling_benchmark.png
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/FigS3_mortality_support.pdf
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/FigS3_mortality_support.png
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v2/figure_provenance.json
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig1_temporal_audit.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig1_temporal_audit.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig2_overlap_six_cell.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig2_overlap_six_cell.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig3_coupling_benchmark.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig3_coupling_benchmark.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/FigS3_mortality_support.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/FigS3_mortality_support.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/figure_provenance.json
