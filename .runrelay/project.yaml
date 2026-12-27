@@ -351,7 +351,7 @@ tasks:
       - outputs/publication_integration/baseline_characteristics/baseline_characteristics_summary.json
 
   repository_validation:
-    description: Run public-data-free repository tests and lint checks after branch consolidation; does not access restricted MIMIC-IV or PSU data and emits no artifacts.
+    description: Run public-data-free repository tests and lint checks after branch consolidation; does not access restricted MIMIC-IV or PSU data and exports only allowlisted test/lint diagnostics.
     command:
       - .venv/bin/python
       - scripts/validate_repository.py
@@ -359,7 +359,8 @@ tasks:
     timeout_minutes: 10
     requires_gpu: false
     working_directory: .
-    artifacts: []
+    artifacts:
+      - outputs/validation/repository_validation_diagnostic.json
 
   iche_review_assets:
     description: Verify designated bootstrap intervals and regenerate corrected ICHE submission figures from frozen outputs, without refitting models or modifying primary artifacts.
