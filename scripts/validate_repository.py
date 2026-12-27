@@ -25,6 +25,9 @@ def main() -> None:
     with LOG_PATH.open("w", encoding="utf-8") as log:
         rc_pytest = run_and_log(log, sys.executable, "-m", "pytest", "-q")
         rc_ruff = run_and_log(log, sys.executable, "-m", "ruff", "check", ".")
+    # Export only allowlisted test/lint metadata; preserve the actual failure exit.
+    from export_repository_validation_diagnostic import main as export_diagnostic
+    export_diagnostic()
     raise SystemExit(rc_pytest or rc_ruff)
 
 
