@@ -22,19 +22,24 @@ INPUTS={**v1.INPUTS,
  "wp6b/validation.json":"3e285ef00c5dce572b02cfa5be1ad4ee8c2578b7efb3e777eec5046a188330a2"}
 OBS="#2166AC"; PERM="#287D74"; SIM="#B45F06"; GRAY="#555555"
 def readcsv(p,keys):return pd.read_csv(ROOT/p).set_index(keys,verify_integrity=True)
-def save(fig,stem):
-    # Preserve the vector and original 600 dpi PNG, plus a lossless PLOS upload copy.
+def save(fig,stem):return v1.save(fig,stem)
+
+def tiff_copies():
+    # Preserve vector and original 600 dpi PNG files plus lossless PLOS upload copies.
     from PIL import Image
-    files=v1.save(fig,stem)
-    name={"Fig1_temporal_audit":"Fig1.tif","Fig2_overlap_six_cell":"Fig2.tif",
-          "Fig3_coupling_benchmark":"Fig3.tif","FigS3_mortality_support":"S3_Fig.tif"}[stem]
-    tif=OUT/name
-    with Image.open(OUT/(stem+".png")) as im:
-        im.convert("RGB").save(tif,compression="tiff_lzw",dpi=(600,600))
-    with Image.open(tif) as im:
-        v1.check(im.info.get("dpi")== (600.0,600.0),"TIFF DPI")
-    v1.check(tif.stat().st_size<=10_000_000,"TIFF exceeds 10 MB")
-    return files+[tif]
+    files=[]
+    names={"Fig1_temporal_audit":"Fig1.tif","Fig2_overlap_six_cell":"Fig2.tif",
+           "Fig3_coupling_benchmark":"Fig3.tif","FigS3_mortality_support":"S3_Fig.tif"}
+    for stem,name in names.items():
+        tif=OUT/name
+        with Image.open(OUT/(stem+".png")) as im:
+            im.convert("RGB").save(tif,compression="tiff_lzw",dpi=(600,600))
+        with Image.open(tif) as im:
+            v1.check(im.info.get("dpi")== (600.0,600.0),"TIFF DPI")
+        v1.check(tif.stat().st_size<=10_000_000,"TIFF exceeds 10 MB")
+        files.append(tif)
+    return files
+
 def benchmark(bench,paired,point):
     fig,axs=plt.subplots(2,3,figsize=(7.1,4.25),sharex="col")
     fig.subplots_adjust(left=.215,right=.98,top=.80,bottom=.25,wspace=.32,hspace=.58)
@@ -128,6 +133,7 @@ def main():
     altmi=readcsv("wp6b/model_intervals.csv",["target","model","metric"])
     altpc=readcsv("wp6b/paired_contrasts.csv",["target","contrast","metric"])
     files=v1.fig1(cov)+v1.fig2(pt,mi)+benchmark(bench,pc,pt)+mortality(pd.concat([mi,altmi]),pd.concat([pc,altpc]),v1.read("wp6b/support_populations.json"))
+    files+=tiff_copies()
     report={"source_hashes":INPUTS,"source_jobs":["659KHVGT","F9NE2SQM","NADH848D"],
         "figure_files":{p.name:{"sha256":v1.sha(p),"bytes":p.stat().st_size} for p in files},
         "generator":"scripts/plot_coupling_manuscript_figures.py",
