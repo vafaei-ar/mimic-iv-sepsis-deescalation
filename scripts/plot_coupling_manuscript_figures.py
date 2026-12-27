@@ -12,7 +12,7 @@ from matplotlib.ticker import MaxNLocator
 import plot_temporal_manuscript_figures as v1
 
 ROOT=v1.ROOT
-OUT=ROOT/"manuscript_figures_v3"
+OUT=ROOT/"manuscript_figures_v4"
 INPUTS={**v1.INPUTS,
  "wp6a/benchmark_contrasts.csv":"539f663ab16a7484bcad1911cef496c7e45fef1d048b4ca7028bd3c477ac3d47",
  "wp6a/validation.json":"11aba4995faae2c66bf131c9f37f4edf86f3b7effa754bf94c4e72168b61f875",
@@ -22,7 +22,19 @@ INPUTS={**v1.INPUTS,
  "wp6b/validation.json":"3e285ef00c5dce572b02cfa5be1ad4ee8c2578b7efb3e777eec5046a188330a2"}
 OBS="#2166AC"; PERM="#287D74"; SIM="#B45F06"; GRAY="#555555"
 def readcsv(p,keys):return pd.read_csv(ROOT/p).set_index(keys,verify_integrity=True)
-def save(fig,stem):return v1.save(fig,stem)
+def save(fig,stem):
+    # Preserve the vector and original 600 dpi PNG, plus a lossless PLOS upload copy.
+    from PIL import Image
+    files=v1.save(fig,stem)
+    name={"Fig1_temporal_audit":"Fig1.tif","Fig2_overlap_six_cell":"Fig2.tif",
+          "Fig3_coupling_benchmark":"Fig3.tif","FigS3_mortality_support":"S3_Fig.tif"}[stem]
+    tif=OUT/name
+    with Image.open(OUT/(stem+".png")) as im:
+        im.convert("RGB").save(tif,compression="tiff_lzw",dpi=(600,600))
+    with Image.open(tif) as im:
+        v1.check(im.info.get("dpi")== (600.0,600.0),"TIFF DPI")
+    v1.check(tif.stat().st_size<=10_000_000,"TIFF exceeds 10 MB")
+    return files+[tif]
 def benchmark(bench,paired,point):
     fig,axs=plt.subplots(2,3,figsize=(7.1,4.25),sharex="col")
     fig.subplots_adjust(left=.215,right=.98,top=.80,bottom=.25,wspace=.32,hspace=.58)
