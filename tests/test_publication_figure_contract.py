@@ -22,6 +22,13 @@ def test_psu_antibiotic_free_days_override_is_publication_locked():
         [
             {
                 "dataset": "PSU",
+                "outcome": "Hospital-free days",
+                "estimate": 1.451512491,
+                "ci95_low": 1.124427346,
+                "ci95_high": 1.780643558,
+            },
+            {
+                "dataset": "PSU",
                 "outcome": "Antibiotic-free days",
                 "estimate": 3.157555,
                 "ci95_low": 2.837738,
@@ -41,6 +48,18 @@ def test_psu_antibiotic_free_days_override_is_publication_locked():
     assert row["estimate"] == 3.16
     assert row["ci95_low"] == 2.85
     assert row["ci95_high"] == 3.47
+    hfd = out.loc[(out["dataset"] == "PSU") & (out["outcome"] == "Hospital-free days")].iloc[0]
+    assert hfd["estimate"] == 1.45
+    assert hfd["ci95_low"] == 1.12
+    assert hfd["ci95_high"] == 1.78
+    pd.testing.assert_frame_equal(
+        out.loc[out["dataset"] == "MIMIC-IV"], sec.loc[sec["dataset"] == "MIMIC-IV"]
+    )
+    # Keep the production guard strict: missing or duplicated rows must fail.
+    with pytest.raises(RuntimeError, match="Expected exactly one row"):
+        common.apply_publication_secondary_overrides(sec.iloc[1:])
+    with pytest.raises(RuntimeError, match="Expected exactly one row"):
+        common.apply_publication_secondary_overrides(pd.concat([sec, sec.iloc[[0]]], ignore_index=True))
 
 
 def test_progressive_m4_requires_point_estimate_parity_before_ci_graft():
