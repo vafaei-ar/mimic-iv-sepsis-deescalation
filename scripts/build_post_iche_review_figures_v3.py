@@ -228,7 +228,7 @@ def figure4(d,m,p):
     fig.text(.735,.755,"Full cohort: 95% CI\nshown for M4 only.\nReduced models show\npoint estimates.",fontsize=8.5,color=GRAY,va="center",linespacing=1.4)
     label(fig,.49,"b","Fully adjusted estimates")
     b=fig.add_axes([.36,.26,.34,.19])
-    entries=[("ridge_support:ipw:M4",f"Common support: IPW"),
+    entries=[("ridge_support:ipw:M4","Common support: IPW"),
              ("ridge_support:standardization:M4","Outcome standardization"),
              ("ridge_support:aipw:M4","Augmented IPW"),
              ("conditional_original_support:ipw:M4",f"Earlier fixed support (n = {earlier['n']:,})"),
