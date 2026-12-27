@@ -200,7 +200,7 @@ def figure4(d,m,p):
     fig.text(.36,.525,"Full-cohort reduced models: point estimates only.",fontsize=8.3,color=GRAY)
     label(fig,.49,"b","Fully adjusted estimates")
     b=fig.add_axes([.36,.23,.34,.22])
-    entries=[("ridge_support:ipw:M4",f"Common support: IPW"),
+    entries=[("ridge_support:ipw:M4","Common support: IPW"),
              ("ridge_support:standardization:M4","Outcome standardization"),
              ("ridge_support:aipw:M4","Augmented IPW"),
              ("conditional_original_support:ipw:M4",f"Earlier fixed support (n = {earlier['n']:,})"),
