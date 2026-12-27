@@ -64,7 +64,9 @@ def fig1(cov):
     ax.set_xlabel("Hours from first qualifying broad-spectrum exposure")
     for spine in ("left","bottom"):ax.spines[spine].set_visible(False)
     ax.tick_params(axis="x",length=0,pad=1)
-    for h in (48,72,96):ax.axvline(h,ls=":",color=".5",lw=.75,zorder=0)
+    # Stop guide lines below the reassessment and landmark labels.
+    for h in (48,72,96):
+        ax.vlines(h,-.15,3.10,ls=":",color=".5",lw=.75,zorder=0)
     ax.add_patch(Rectangle((0,2.65),72,.42,color="#DAE8F5",ec="none"))
     ax.text(36,2.86,"Clinical and antibiotic-history measurement to 72 h",ha="center",va="center",fontsize=8)
     ax.add_patch(Rectangle((0,1.96),48,.42,color="#DCEBD9",ec="none"))
@@ -117,15 +119,16 @@ def fig2(pt,mi):
            ("treatment_auc_patient_disjoint","Treatment AUC",1,False)]
     for j,(ax,(metric,title,scale,interval)) in enumerate(zip(axs.flat,specs)):
         label(ax,"ABCD"[j])
-        for names,c,m,ls in [("ABC",BLUE,"o","-"),("DEF",ORANGE,"s","--")]:
+        for names,c,m,ls,offset in [("ABC",BLUE,"o","-",-.065),("DEF",ORANGE,"s","--",.065)]:
+            xp=x+offset if interval else x
             vals=np.array([pt.loc[("full",n),metric] for n in names])*scale
             if interval:
                 lo=np.array([mi.loc[("full",n,metric),"lower_95"] for n in names])*scale
                 hi=np.array([mi.loc[("full",n,metric),"upper_95"] for n in names])*scale
                 # Draw interval endpoints directly: percentile intervals need not contain point.
-                ax.vlines(x,lo,hi,color=c,alpha=.75,lw=1.05)
-                ax.hlines(lo,x-.035,x+.035,color=c,lw=1.05);ax.hlines(hi,x-.035,x+.035,color=c,lw=1.05)
-            ax.plot(x,vals,marker=m,ms=4.5,color=c,ls=ls)
+                ax.vlines(xp,lo,hi,color=c,alpha=.75,lw=1.05)
+                ax.hlines(lo,xp-.035,xp+.035,color=c,lw=1.05);ax.hlines(hi,xp-.035,xp+.035,color=c,lw=1.05)
+            ax.plot(xp,vals,marker=m,ms=4.5,color=c,ls=ls)
         ax.set_xticks(x,["None","To 48 h","To 72 h"])
         ax.set_ylabel(title);ax.set_xlim(-.18,2.18);grid(ax)
         if metric=="treatment_auc_patient_disjoint":ax.set_ylim(.5,.85)
