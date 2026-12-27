@@ -24,6 +24,11 @@ def main():
     if len(rows)!=3 or {r["analysis"] for r in rows}!=set(LABELS):
         raise ValueError("Expected exactly three designated historical aggregate rows")
     for r in rows:
+        for key in ("n","treated","control"):
+            val=float(r[key])
+            if not val.is_integer() or val<0:
+                raise ValueError("Invalid count")
+            r[key]=str(int(val))
         if r["status"]!="ok" or min(int(r["treated"]),int(r["control"]))<11:
             raise ValueError("Incomplete or small-cell historical result")
         if int(r["n"])!=int(r["treated"])+int(r["control"]):
