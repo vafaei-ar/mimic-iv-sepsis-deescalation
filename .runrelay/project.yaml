@@ -830,3 +830,15 @@ tasks:
     working_directory: .
     artifacts:
       - outputs/validation/repository_validation_diagnostic.json
+
+  temporal_alignment_benchmark_summary_reexport:
+    description: Verify and re-export the existing canonical aggregate benchmark model summary. No fitting or patient data reads.
+    command:
+      - .venv/bin/python
+      - scripts/verify_saved_benchmark_models.py
+    approval: manual
+    timeout_minutes: 5
+    requires_gpu: false
+    working_directory: .
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/wp6a/benchmark_models.csv
