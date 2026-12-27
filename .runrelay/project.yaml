@@ -817,3 +817,15 @@ tasks:
     artifacts:
       - outputs/publication_integration/temporal_alignment/historical_sensitivities/historical_sensitivities.csv
       - outputs/publication_integration/temporal_alignment/historical_sensitivities/provenance.json
+
+  repository_validation_diagnostic:
+    description: Read only the existing repository validation log and export allowlisted test and lint diagnostics. No tests rerun or restricted data reads.
+    command:
+      - .venv/bin/python
+      - scripts/export_repository_validation_diagnostic.py
+    approval: manual
+    timeout_minutes: 5
+    requires_gpu: false
+    working_directory: .
+    artifacts:
+      - outputs/validation/repository_validation_diagnostic.json
