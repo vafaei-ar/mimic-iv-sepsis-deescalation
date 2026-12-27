@@ -791,12 +791,29 @@ tasks:
     requires_gpu: false
     working_directory: .
     artifacts:
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig1_temporal_audit.pdf
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig1_temporal_audit.png
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig2_overlap_six_cell.pdf
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig2_overlap_six_cell.png
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig3_coupling_benchmark.pdf
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/Fig3_coupling_benchmark.png
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/FigS3_mortality_support.pdf
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/FigS3_mortality_support.png
-      - outputs/publication_integration/temporal_alignment/manuscript_figures_v3/figure_provenance.json
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/Fig1_temporal_audit.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/Fig1_temporal_audit.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/Fig2_overlap_six_cell.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/Fig2_overlap_six_cell.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/Fig3_coupling_benchmark.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/Fig3_coupling_benchmark.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/FigS3_mortality_support.pdf
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/FigS3_mortality_support.png
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/figure_provenance.json
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/Fig1.tif
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/Fig2.tif
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/Fig3.tif
+      - outputs/publication_integration/temporal_alignment/manuscript_figures_v4/S3_Fig.tif
+
+  temporal_alignment_historical_sensitivities:
+    description: Export the three existing historical base-run culture and discharge sensitivity aggregate rows. No model fitting or patient data access.
+    command:
+      - .venv/bin/python
+      - scripts/export_historical_culture_discharge_sensitivities.py
+    approval: manual
+    timeout_minutes: 5
+    requires_gpu: false
+    working_directory: .
+    artifacts:
+      - outputs/publication_integration/temporal_alignment/historical_sensitivities/historical_sensitivities.csv
+      - outputs/publication_integration/temporal_alignment/historical_sensitivities/provenance.json
