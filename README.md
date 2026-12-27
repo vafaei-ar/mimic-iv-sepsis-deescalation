@@ -4,7 +4,7 @@ Reproducible analysis code for the MIMIC-IV day-3 broad-spectrum antibiotic de-e
 
 ## Publication status
 
-The scientific definitions and publication analyses are frozen. `main` is the canonical branch for manuscript-facing code and documentation. New scientific specifications should be treated as post hoc analyses rather than folded into the frozen primary analysis.
+The original MIMIC-IV and Penn State analyses are retained as historical clinical comparisons. This branch contains the post hoc structural-coupling manuscript, its dated methods, verified aggregate-based figure code and supplementary analyses. Start with the [coupling manuscript reproduction guide](docs/coupling_reproduction.md). The default branch remains the historical workflow until the submission branch is reviewed and consolidated. The current paper does not establish a causal treatment effect or externally validate the hour-level coupling mechanism in Penn State.
 
 ## Start here
 
